@@ -32,6 +32,46 @@ Or install it yourself as:
 
 ## Usage
 
+### Wrap an object with `SimpleDelegator`
+
+Pass an object to `SimpleDelegator.new` to forward calls to it. Use
+`__setobj__` to swap the object while keeping the same wrapper.
+
+```ruby
+require 'delegate'
+
+items = SimpleDelegator.new(['apple'])
+items.first # => "apple"
+items.__setobj__(['pear', 'plum'])
+items.first # => "pear"
+```
+
+See the [`SimpleDelegator` API reference](https://ruby-doc.org/3.4/stdlibs/delegate/SimpleDelegator.html).
+
+### Define a wrapper class with `DelegateClass`
+
+`DelegateClass(Array)` returns a class that forwards array methods to the
+array supplied when you create an instance. A subclass can add its own methods
+and use the delegated methods in their implementation.
+
+```ruby
+require 'delegate'
+
+class ShoppingList < DelegateClass(Array)
+  def summary
+    join(', ')
+  end
+end
+
+list = ShoppingList.new(['apple', 'pear'])
+list.size    # => 2
+list.summary # => "apple, pear"
+```
+
+See the [`DelegateClass` API reference](https://ruby-doc.org/3.4/stdlibs/delegate/Object.html#method-i-DelegateClass).
+
+### Customize delegation with `Delegator`
+
 SimpleDelegator's implementation serves as a nice example of the use of
 Delegator:
 
@@ -47,6 +87,8 @@ class SimpleDelegator < Delegator
   end
 end
 ```
+
+See the [`Delegator` API reference](https://ruby-doc.org/3.4/stdlibs/delegate/Delegator.html).
 
 ## Development
 
