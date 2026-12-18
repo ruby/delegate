@@ -420,6 +420,22 @@ class TestDelegateClass < Test::Unit::TestCase
     assert_equal([1, 0], a.test(1, k: 0))
   end
 
+  def test_keyword_and_block_through_method_missing
+    foo = Object.new
+    def foo.foo(*args, **kw)
+      [args, kw, yield]
+    end
+    d = SimpleDelegator.new(foo)
+    assert_equal([[1], {:a=>1}, 2], d.foo(1, :a=>1) { 2 })
+    assert_equal([[1, {:a=>1}], {}, 2], d.foo(1, {:a=>1}) { 2 })
+  end
+
+  def test_keyword_through_kernel_method
+    d = SimpleDelegator.new(Object.new)
+    assert_nil(d.Integer("x", exception: false))
+    assert_raise(ArgumentError) {d.Integer("x")}
+  end
+
   def test_delegate_class_can_be_used_in_ractors
     omit "no Ractor#value" unless defined?(Ractor) && Ractor.method_defined?(:value)
     require_path = File.expand_path(File.join(__dir__, "..", "lib", "delegate.rb"))
