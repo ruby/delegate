@@ -80,16 +80,16 @@ class Delegator < BasicObject
   #
   # Handles the magic of delegation through +__getobj__+.
   #
-  ruby2_keywords def method_missing(m, *args, &block)
+  def method_missing(m, ...)
     r = true
     target = self.__getobj__ {r = false}
 
     if r && target_respond_to?(target, m, false)
-      target.__send__(m, *args, &block)
+      target.__send__(m, ...)
     elsif ::Kernel.method_defined?(m) || ::Kernel.private_method_defined?(m)
-      ::Kernel.instance_method(m).bind_call(self, *args, &block)
+      ::Kernel.instance_method(m).bind_call(self, ...)
     else
-      super(m, *args, &block)
+      super(m, ...)
     end
   end
 
